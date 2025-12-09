@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart </title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a0d2e 0%, #16213e 50%, #0f3460 100%);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            position: relative;
+        }
+
+        .bear-container {
+            position: absolute;
+            right: 100px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .bear {
+            width: 80px;
+            height: 80px;
+            background: #ffb366;
+            border-radius: 50%;
+            position: relative;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .bear-ear {
+            width: 20px;
+            height: 20px;
+            background: #ffb366;
+            border-radius: 50%;
+            position: absolute;
+            top: -10px;
+        }
+
+        .bear-ear.left {
+            left: 15px;
+        }
+
+        .bear-ear.right {
+            right: 15px;
+        }
+
+        .bear-ear-inner {
+            width: 10px;
+            height: 10px;
+            background: #ff9999;
+            border-radius: 50%;
+            position: absolute;
+            top: 5px;
+            left: 5px;
+        }
+
+        .bear-face {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+        }
+
+        .bear-eye {
+            width: 6px;
+            height: 6px;
+            background: black;
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            animation: blink 3s ease-in-out infinite;
+        }
+
+        .bear-eye.left {
+            left: 10px;
+        }
+
+        .bear-eye.right {
+            right: 10px;
+        }
+
+        .bear-nose {
+            width: 4px;
+            height: 4px;
+            background: black;
+            border-radius: 50%;
+            position: absolute;
+            top: 18px;
+            left: 18px;
+        }
+
+        .bear-mouth {
+            width: 12px;
+            height: 6px;
+            border: 1px solid black;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            position: absolute;
+            top: 25px;
+            left: 14px;
+        }
+
+        .gun {
+            width: 25px;
+            height: 10px;
+            background: #333;
+            position: absolute;
+            right: -15px;
+            top: 30px;
+            border-radius: 3px;
+            animation: recoil 0.5s ease-in-out infinite;
+        }
+
+        .gun::before {
+            content: '';
+            width: 12px;
+            height: 6px;
+            background: #666;
+            position: absolute;
+            right: -10px;
+            top: 2px;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .bullet {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            color: #ff1493;
+            font-size: 16px;
+            right: 200px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: flyToHeart 1.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .heart-canvas {
+            position: absolute;
+            left: 40%;
+            top: 30%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+        }
+
+        .heart-outline {
+            display: none;
+        }
+
+        .heart-bullet {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #ff1493;
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 8px #ff69b4;
+        }
+
+        .completed-heart {
+            position: absolute;
+            width: 120px;
+            height: 108px;
+            left: 40px;
+            top: 46px;
+            opacity: 0;
+            animation: heartComplete 2s ease-in-out forwards;
+            animation-delay: 8s;
+        }
+
+        .completed-heart:before,
+        .completed-heart:after {
+            content: '';
+            width: 62px;
+            height: 96px;
+            position: absolute;
+            left: 60px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            border-radius: 62px 62px 0 0;
+        }
+
+        .completed-heart:after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        .message {
+            position: absolute;
+            left: 40%;
+            top: 60%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            color: #ff1493;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            opacity: 0;
+            animation: showMessage 1s ease-in-out forwards;
+            animation-delay: 10s;
+        }
+
+        .sparkles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            color: #ffd700;
+            font-size: 20px;
+            animation: sparkle 2s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(-50%) translateY(0px); }
+            50% { transform: translateY(-50%) translateY(-10px); }
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { height: 8px; }
+            95% { height: 2px; }
+        }
+
+        @keyframes recoil {
+            0%, 80%, 100% { transform: translateX(0); }
+            10% { transform: translateX(-5px); }
+        }
+
+        @keyframes flyToHeart {
+            0% { 
+                opacity: 1; 
+                right: 220px; 
+            }
+            100% { 
+                opacity: 0; 
+                right: 50%; 
+                transform: translateY(-50%) translateX(50%);
+            }
+        }
+
+        @keyframes heartComplete {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.5);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1.2);
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+        }
+
+        @keyframes showMessage {
+            0% { 
+                opacity: 0; 
+                transform: translateX(-50%) translateY(20px);
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { 
+                opacity: 0; 
+                transform: scale(0) rotate(0deg);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1) rotate(180deg);
+            }
+        }
+
+        @keyframes heartBulletMove {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sparkles" id="sparkles"></div>
+    
+    <div class="bear-container">
+        <div class="bear">
+            <div class="bear-ear left">
+                <div class="bear-ear-inner"></div>
+            </div>
+            <div class="bear-ear right">
+                <div class="bear-ear-inner"></div>
+            </div>
+            <div class="bear-face">
+                <div class="bear-eye left"></div>
+                <div class="bear-eye right"></div>
+                <div class="bear-nose"></div>
+                <div class="bear-mouth"></div>
+            </div>
+            <div class="gun"></div>
+        </div>
+    </div>
+
+    <div class="heart-canvas">
+        <div class="heart-outline"></div>
+        <div class="completed-heart"></div>
+    </div>
+
+    <div class="message">💖 For You 💖</div>
+
+    <script>
+        // Create heart shape with bullet points - more detailed heart
+        const heartPoints = [
+            // Left curve of heart
+            {x: 70, y: 70}, {x: 68, y: 68}, {x: 66, y: 66}, {x: 64, y: 65},
+            {x: 62, y: 64}, {x: 60, y: 64}, {x: 58, y: 65}, {x: 56, y: 66},
+            {x: 55, y: 68}, {x: 54, y: 70}, {x: 55, y: 72}, {x: 56, y: 74},
+            {x: 58, y: 76}, {x: 60, y: 78}, {x: 62, y: 80}, {x: 64, y: 82},
+            {x: 66, y: 84}, {x: 68, y: 86}, {x: 70, y: 88}, {x: 72, y: 90},
+            {x: 74, y: 92}, {x: 76, y: 94}, {x: 78, y: 96}, {x: 80, y: 98},
+            {x: 82, y: 100}, {x: 84, y: 102}, {x: 86, y: 104}, {x: 88, y: 106},
+            {x: 90, y: 108}, {x: 92, y: 110}, {x: 94, y: 112}, {x: 96, y: 114},
+            {x: 98, y: 116}, {x: 100, y: 118}, 
+            // Bottom point
+            {x: 100, y: 120}, {x: 100, y: 122}, {x: 100, y: 124},
+            // Right side of heart
+            {x: 102, y: 116}, {x: 104, y: 114}, {x: 106, y: 112}, {x: 108, y: 110},
+            {x: 110, y: 108}, {x: 112, y: 106}, {x: 114, y: 104}, {x: 116, y: 102},
+            {x: 118, y: 100}, {x: 120, y: 98}, {x: 122, y: 96}, {x: 124, y: 94},
+            {x: 126, y: 92}, {x: 128, y: 90}, {x: 130, y: 88}, {x: 132, y: 86},
+            {x: 134, y: 84}, {x: 136, y: 82}, {x: 138, y: 80}, {x: 140, y: 78},
+            {x: 142, y: 76}, {x: 144, y: 74}, {x: 145, y: 72}, {x: 146, y: 70},
+            {x: 145, y: 68}, {x: 144, y: 66}, {x: 142, y: 65}, {x: 140, y: 64},
+            {x: 138, y: 64}, {x: 136, y: 65}, {x: 134, y: 66}, {x: 132, y: 68},
+            {x: 130, y: 70},
+            // Right curve top
+            {x: 132, y: 68}, {x: 134, y: 66}, {x: 136, y: 64}, {x: 138, y: 62},
+            {x: 140, y: 60}, {x: 142, y: 58}, {x: 144, y: 57}, {x: 146, y: 56},
+            {x: 148, y: 56}, {x: 150, y: 57}, {x: 152, y: 58}, {x: 154, y: 60},
+            {x: 155, y: 62}, {x: 156, y: 64}, {x: 155, y: 66}, {x: 154, y: 68},
+            {x: 152, y: 70}, {x: 150, y: 71}, {x: 148, y: 72}, {x: 146, y: 70},
+            // Connect to right side
+            {x: 144, y: 68}, {x: 142, y: 66}, {x: 140, y: 65}, {x: 138, y: 66},
+            {x: 136, y: 68}, {x: 134, y: 70}, {x: 132, y: 72},
+            // Left curve top  
+            {x: 68, y: 72}, {x: 66, y: 70}, {x: 64, y: 68}, {x: 62, y: 66},
+            {x: 60, y: 65}, {x: 58, y: 66}, {x: 56, y: 68}, {x: 54, y: 70},
+            {x: 52, y: 71}, {x: 50, y: 72}, {x: 48, y: 70}, {x: 46, y: 68},
+            {x: 45, y: 66}, {x: 44, y: 64}, {x: 45, y: 62}, {x: 46, y: 60},
+            {x: 48, y: 58}, {x: 50, y: 57}, {x: 52, y: 56}, {x: 54, y: 56},
+            {x: 56, y: 57}, {x: 58, y: 58}, {x: 60, y: 60}, {x: 62, y: 62},
+            {x: 64, y: 64}, {x: 66, y: 66}, {x: 68, y: 68}, {x: 70, y: 70}
+        ];
+
+        let currentBullet = 0;
+        const heartCanvas = document.querySelector('.heart-canvas');
+
+        function createBullet() {
+            if (currentBullet >= heartPoints.length) return;
+
+            // Create flying bullet
+            const bullet = document.createElement('div');
+            bullet.className = 'bullet';
+            bullet.innerHTML = '💕';
+            document.body.appendChild(bullet);
+
+            // Animate bullet to disappear
+            setTimeout(() => {
+                bullet.style.opacity = '1';
+                setTimeout(() => {
+                    bullet.style.opacity = '0';
+                    setTimeout(() => {
+                        document.body.removeChild(bullet);
+                    }, 500);
+                }, 1500);
+            }, 100);
+
+            // Create heart bullet point
+            setTimeout(() => {
+                const heartBullet = document.createElement('div');
+                heartBullet.className = 'heart-bullet';
+                heartBullet.style.left = heartPoints[currentBullet].x + 'px';
+                heartBullet.style.top = heartPoints[currentBullet].y + 'px';
+                heartBullet.style.animation = 'heartBulletMove 0.5s ease-in-out forwards';
+                heartCanvas.appendChild(heartBullet);
+
+                currentBullet++;
+                
+                if (currentBullet < heartPoints.length) {
+                    setTimeout(createBullet, 100);
+                }
+            }, 2000);
+        }
+
+        // Create sparkles
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.innerHTML = '✨';
+            sparkle.style.left = Math.random() * window.innerWidth + 'px';
+            sparkle.style.top = Math.random() * window.innerHeight + 'px';
+            sparkle.style.animationDelay = Math.random() * 2 + 's';
+            document.getElementById('sparkles').appendChild(sparkle);
+
+            setTimeout(() => {
+                document.getElementById('sparkles').removeChild(sparkle);
+            }, 3000);
+        }
+
+        // Start the animation
+        setTimeout(() => {
+            createBullet();
+            
+            // Create sparkles periodically
+            setInterval(createSparkle, 300);
+        }, 1000);
+
+        // Clean up sparkles periodically
+        setInterval(() => {
+            const sparkles = document.querySelectorAll('.sparkle');
+            sparkles.forEach(sparkle => {
+                if (sparkle.parentNode) {
+                    sparkle.parentNode.removeChild(sparkle);
+                }
+            });
+        }, 10000);
+    </script>
+</body>
+</html>
